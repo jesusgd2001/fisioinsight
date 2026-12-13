@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jesús González Domingo · Análisis de datos para clínicas de fisioterapia</title>
+<meta name="description" content="Programa piloto: análisis de la agenda, los pacientes y los ingresos de tu clínica de fisioterapia para decidir con datos.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --pri: #1b64be; --pri-osc: #123b73; --pri-f: #eaf1fb;
+    --tinta: #2b2925; --suave: #625b52; --linea: #ebe4d8;
+    --fondo: #f7f3ec; --blanco: #fff;
+    --bien: #2e7d4f; --bien-f: #e6f2ea;
+    --perd: #c0623a; --perd-f: #f8e9e1;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fondo); color: var(--tinta);
+         font: 17px/1.6 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--pri); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--pri); outline-offset: 3px; border-radius: 6px; }
+  .envoltorio { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+  section { padding: 3.2rem 0; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  h2 { font-size: 1.85rem; margin-bottom: .7rem; letter-spacing: -.01em; }
+  .k { color: var(--pri); font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5rem; }
+  .intro { color: var(--suave); font-size: 1.08rem; max-width: 44rem; margin: 0 0 2rem; }
+  .tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 1.5rem 1.6rem;
+             box-shadow: 0 1px 3px rgba(80,60,30,.05); }
+  .rejilla { display: grid; gap: 1.25rem; }
+  .boton { display: inline-block; background: var(--pri); color: #fff; text-decoration: none; font-weight: 700;
+           padding: .85rem 1.7rem; border-radius: 999px; box-shadow: 0 8px 20px -10px rgba(27,100,190,.7); }
+  .boton:hover { background: #1656a6; }
+  .boton.claro { background: #fff; color: var(--pri); box-shadow: none; }
+  .num { display: inline-flex; width: 2.3rem; height: 2.3rem; border-radius: 12px; background: var(--pri-f); color: var(--pri);
+         font-weight: 800; align-items: center; justify-content: center; flex: none; }
+  .nota { font-size: .85rem; color: var(--suave); }
+
+  header .envoltorio { display: flex; justify-content: space-between; align-items: center; padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .marca { font-weight: 800; font-size: 1.1rem; color: var(--tinta); text-decoration: none; }
+  .marca span { color: var(--pri); }
+  header .contacto { color: var(--pri); font-weight: 700; text-decoration: none; font-size: .95rem; }
+
+  /* portada */
+  .portada { padding: 3.4rem 0 2.6rem; }
+  .etiqueta { display: inline-block; background: var(--pri-f); color: var(--pri-osc); font-weight: 700; font-size: .85rem;
+              padding: .3rem .8rem; border-radius: 999px; margin-bottom: 1rem; }
+  .portada h1 { font-size: 2.8rem; letter-spacing: -.02em; margin-bottom: 1.1rem; max-width: 46rem; }
+  .portada h1 em { font-style: normal; color: var(--pri); }
+  .portada p { font-size: 1.15rem; color: var(--suave); margin: 0 0 1.8rem; max-width: 42rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: center; }
+  .acciones .secundario { font-weight: 700; text-decoration: none; }
+  .sellos { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .sello { display: flex; align-items: center; gap: .85rem; background: var(--blanco); border: 1px solid var(--linea);
+           border-left: 5px solid var(--bien); border-radius: 16px; padding: .9rem 1.3rem .9rem 1rem;
+           box-shadow: 0 6px 18px -12px rgba(80,60,30,.35); }
+  .sello .icono { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--bien-f); color: var(--bien);
+                  font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; justify-content: center; }
+  .sello b { display: block; font-size: 1.1rem; color: var(--tinta); line-height: 1.25; }
+  .sello span:not(.icono) { display: block; color: var(--suave); font-size: .92rem; line-height: 1.35; }
+
+  /* reflexión */
+  .tres { grid-template-columns: repeat(3, 1fr); }
+  .reflexion h3 { font-size: 1.15rem; margin: .9rem 0 .5rem; }
+  .reflexion p { margin: 0; color: var(--suave); font-size: .98rem; }
+
+  /* piloto */
+  .piloto { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.25rem; align-items: start; }
+  .piloto h3 { font-size: 1.1rem; margin-bottom: .8rem; }
+  .ve { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .ve li { position: relative; padding-left: 1.4rem; color: var(--suave); }
+  .ve li::before { content: ""; position: absolute; left: 0; top: .62em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--pri); }
+  .ve li b { color: var(--tinta); }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chips span { background: var(--pri-f); color: var(--pri-osc); font-size: .88rem; font-weight: 600; padding: .35rem .8rem; border-radius: 999px; }
+  .lista-servicio { display: grid; gap: .9rem; }
+  .item { display: flex; gap: 1rem; align-items: flex-start; }
+  .item.tarjeta { padding: 1.1rem 1.3rem; }
+  .item h3 { font-size: 1.05rem; margin-bottom: .2rem; }
+  .item p { margin: 0; color: var(--suave); font-size: .96rem; }
+
+  /* preguntas */
+  .bloques { grid-template-columns: repeat(2, 1fr); }
+  .bloque h3 { font-size: 1.12rem; margin-bottom: .85rem; }
+  .bloque ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .bloque li { position: relative; padding-left: 1.3rem; }
+  .bloque li::before { content: "?"; position: absolute; left: 0; top: 0; color: var(--pri); font-weight: 800; }
+  .bloque li small { color: var(--suave); }
+
+  /* pasos */
+  .pasos { grid-template-columns: repeat(4, 1fr); counter-reset: p; margin-top: 1rem; }
+  .pasos .tarjeta { position: relative; padding-top: 2rem; }
+  .pasos .tarjeta::before { counter-increment: p; content: counter(p); position: absolute; top: -1.05rem; left: 1.6rem;
+                            width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--pri); color: #fff;
+                            font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .pasos h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+  .pasos p { margin: 0; color: var(--suave); font-size: .95rem; }
+  .pasos .tiempo { display: block; margin-top: .7rem; font-size: .85rem; font-weight: 700; color: var(--pri); }
+
+  /* confianza */
+  .dos { grid-template-columns: repeat(2, 1fr); }
+  .lista { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .75rem; }
+  .lista li { display: flex; gap: .8rem; align-items: flex-start; }
+  .lista li::before { content: "✓"; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--bien-f);
+                      color: var(--bien); font-weight: 800; font-size: .85rem; display: flex; align-items: center;
+                      justify-content: center; margin-top: .15rem; }
+  .tarjeta p.texto { color: var(--suave); margin: .4rem 0 0; }
+
+  /* preguntas frecuentes */
+  .faq { display: grid; gap: .8rem; max-width: 50rem; }
+  .faq details { background: var(--blanco); border: 1px solid var(--linea); border-radius: 16px; padding: 1rem 1.3rem; }
+  .faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--pri); font-weight: 800; font-size: 1.2rem; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details p { margin: .7rem 0 0; color: var(--suave); }
+
+  /* sobre mí */
+  .yo { display: grid; grid-template-columns: 10rem 1fr; gap: 2rem; align-items: center; }
+  .foto { width: 10rem; height: 10rem; border-radius: 50%; background: var(--pri-f); color: var(--pri); display: flex;
+          align-items: center; justify-content: center; text-align: center; font-size: .85rem; border: 5px solid #fff;
+          box-shadow: 0 14px 30px -18px rgba(18,59,115,.6); overflow: hidden; }
+  .avatar { background: #fff url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCAFoAWgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7+ooooAKKKKACiiigAoo6VR+1S3jFLTAi73B5U8fwep6c9PrQBPPdxwELy8rfdjTlj+HYe54quLWe7KvdOUTH+oibjPu3U/oKntbOK0U+WpLtjfIxyznGMk96sUAIiLGoVFCqOAAMAUtFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFQz2qTkMdyyDo6HDCpqKAKiyzW21Z/3keAPOUc/8CA6fUcfSrSurqGVgynkEHINLVQ2fkO0lrhC3LRnhGOeTjsff86ALdFQQXaTu0eGSZAC0bdR7+hH0qegAooooAKKKKACiiigAooooAKKKKACori4itYjLM4VB3/kPekurpLSLe+SScKi8s57AD1qKC3eUxz3ar5y5Kopysef5nHGfyoAjEM185a5Hl24J2wg8uMY+f8AXj86vABQAAABwAKWigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCKeBZ1xlkcfddTgr/n0qFLlonWK62q7sVjZc7X7j6H2/KrdNkjWVCjqGU9QaAHUVSEstrNsnO6ByAkmOVP91v6H8PTN2gAooooAKKKKACiiigAqG5uUtY975JJ2qq8sx7AD1pbi4jtYjJK21Rx7k9gPU1DBbFpzdTbjKRhFb/lkvoPc9z+HagAt7ZjL9puMGcjCqDkRj0H9T3q3RRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUU1pFRSzMAB1JOAKyrrxTolkrNcaxp8QXrvuEH9aLga9FeY63+0H8O9BlEVx4jtpZM4It8ybfriun0H4ieFvE1stxpeuWNxG3TEoB/I1PMu47M6eimJIkihkZWU9wcin1QgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEZVdSrAMrDBBHBqsGNmVRyTCThXP8AD7E/yP8Ak2qR0WRWV1DKwwQRkEUALRVOAPZyGGSTdCxAhZvvD/ZJ7+x7/hzcoAKKKKACmu6xozuwVVGSScACnVnyMdQuWt1z9mhP71gRhz/c/kT+A7mgB0C/bpFuXCmFTmAFeemN5z3OTj2+tXqKKACiiigAooooAKKKKACiiigAooooAKM1HNPHbxmSWRY4x1ZjgCvAf2gv2itM+H/h25sPD+oW134oul2QrG4YQDu7Ed/QUm7BY9e8T+P/AAz4MiMmu61Z2PGQksg3n6L1r5y+In7a2iaUZLXwjZHUZ+QLu4+WIe4Xqf0r4O1vxdqXiS/e61TUbh72RizTTMXEmT056D8qzvtQtZUS6XYXyBIn3W9OKxc29i1FHsnjT48eNviBcs2oa5cwwA/LbW7GKNc+gXr+Neftf3Up3PctKw53uT+prDluPIaGR2zCWxkfwmrOoXCRW0jhsjG8bTyKjXqapWLlrfM0zeackcDcev0q5He3a7jDdTR7TlfLcrx/jXNwAXFrFco2SrMCfpWnDep9jlnjfGMFfY0rBc9O8D/F/wAZeGXxY+ILzZtwEklLgZ7gGvbvh1+11rWn6otv4ucXemnAaZEAkT0PFfF9hr6RXDRsiqe2MjBzW5qGoRCbzS+I5ucj174oTlHYVkz9UdD+N/gDxA0SWXiaxMkuNqSv5Zye3zY5r0BGDqGUgqRkEd6/G1rpbh451bEMLYVV4LN2/LrX1z+zf+0mdHSPwt4xvJZINwW1vJOTEDxtY+n8q0jV1szOULH23RTIpFmjWRGDIwyrKcgj1p9bkBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAyaFJ42jkUMjDBBqtZu8TG1mZmdBlJGIzIvr9R0P4HvVyoLq2Fyi8hZYzujf8Aut6/57UAT0VBazmeMhhtljO2RecBsdvbnIooAZfTOsYihOLibKocZ28csfYf4DvU1vAtvEsa5IHdjkk9yT61WsojLJJeSfel4jBH3I+w/Hr/APqq7QAUUUUAFFFFABRRRQAUUUUAFFFFABSMwUEk4A6k0teUftIeKb3wh8H/ABFqOnyiK7aNYEk/u7zgke+M0m7AfHv7Tvx91Pxb41u9C8O6sYtA0pvJIhYjzpRnc2R2zwPpXzBfX8sknnTz72yTuY5z+NXFuEmiW6xuZiQ7AYJOSc4/GsjU7a3Q+anzCXJKgdDXPe+5raw6Ge31D5VK+b2XoTVyLyXi+zXEsJjJ+5P2+h7Vzs9gyqJd+JOCAp5FSwx3l0dspDr3Z8E07DRs3luFtjFFOJIxyoByR9fb3rDfUJYSoLEjBHXqO4resPDk1xnc7YXoEH9atnwJdXhYIG45yRUqaRfs5PY5nTtWayRotxMW/cATWpNeIbQxq+FLbgfTjpVmXwBfxDHlD8T/ACrKbTri2ISZCpB7+1PmT2BwktyhLKA4Z8n1YDlT/UVel1AT6eIi5LQN8rH0qaHRJbzIQcsenpT7nwvd6dC5kjJjxnIHanzRJ5JIt6HreLiHzSpU7mbA6E8Cuthu4o0eckNLjIGe5PFeU2sjW95t3HG7Kn1rp9N1EGIu/JMin69amcQiz9SP2XfHUni34eQ2d1KZL3SiIGJPJX+Gvca+H/2H9eM3iLXrAk/vbZZce4bFfcFbU3eJlNWegUUUVoSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAFK7U28i3aKTtG2VR1ZPX8M5+maKu0UAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFfJ37dfiqKz8A6f4c8wq+pziV8f3E/wDrmvrGvz7/AG/7xrfxn4cQs2w2JIHb7xqJ7DjufIUF0tsCnmYB/hx0FPltJXZiCNvXkcfWsmKzub+dTFExDMFHp+Ne++HfhrANHt43kc3JXLSD1Pb6Vy1JqG51Uqcqmx4sLeCEAPIgYnk56V0PhrQbrX7tI7S3MdtH1lcYz+FeuaV8E4bu7V7mRzHnO0KBn8a9n8PeCtO0e3SK2s4U2/x4ySa5p4pJaHdSwbb948q0D4cssaJsO7jLNwK77Tvh7bwRKNm4EdfWvRI9Pj+Y4AB7VdhtAAAq89etcrqOR3xoxWh5tdfDiCUeYseGA6f41zt/8HrG+VjJalnPQg4I9wa9taFFb5fy9acFGegANJTa2ZTpRe54fpnwosLDcRC0kuMbn6Cptb8B291bNEYflC4yB96vYpbb+NgvpjFZl7AHUgjGBU+1lcylSilY+D/iF4Ik8O6kzQqTETuQqOlcdYTlZPKbKsGyM8V9ZfFbw359nJPGisUG4jFfM2prEt5JiNeuenSvWoVeeGp4tenyT0Ppb9irxL9k+LttZ/NtvbaWLr6fNz+VfpWORX5Qfst6hBofxo8K3UwIjuJTF9NwIFfq+DXTTOaW4UUUVoSFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAV8Mft/+Eby6vPCviFYy+nRxyWkrD+F87hn6jNfc9eM/tUaOmr/AAQ8TBovMa2RLhcDldrjJ/Impkroa3Py58IobzW7a3QElmBIHavqzw5bqluikZIGOe1fO3wg0tX13ULrAKwIFXPqTX0Lp92lnA00xwiDOc4rysTrKyPXwSsrs7fT4VU4bgH0rqLW3QqDgY6V4zffEyHS40KrjjO7PNUD8fIlKx+UxbIIA4zXL7KTO9V4LRnvzQRo2F5OOg60/OxVz0ryvw38TF1eRWGAGGeeo9RXbx6ysyYLBucZB6VLg1ozWM1LY2Cd7HnAHOTUcup2Nqu154w465NcN4s8Sz2MAeA4VMZNeIeJdd1W6Z2t5JtjckrwSf8ACrhT5jOrV5dj6cm8RWChsXUXHQbhzVGXV7OfgSoWb0YGvlGzn8RXjooglIXgHfgfUmu309dT2RrKsgmQ8Orf1q5UF3Of20n0PTNdt47pXhkUFWyDnuDXyX8RPDf9heIJYwp8qQ7lPbFfRll4gu5pFt7xCCpwHA61wnxo0cXOk2t6i/PDJtY+xrah7srHLiVzRucN8Grdrn4meFbPO1pb2MxHvkMOPav2CHAxX5b/ALJujpq3xt8OxTJuW282fnnG1cj9cV+pNelTPLkwooorUkKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArmPiLov/CR+A/Euk5wb3T54gcZwShx+tdPSMARg8ikwPyO+EkRhm1eMgqVKkg9QckV3F+8t3N5Urt5KH5Yx0J9T61Q0W3jsvih45tItphS6mKEdMCU/41f1d1t3Ljkk55ryqvxM9jDfArlV/DMWphRPM+1egHFU5fAtnagyIS3qHOaoy+NoLFmVrhmlUFvJtY/McAevYCs2b4nRXIiVLfVFWUlUZpEJJGMjbjtuH50lGo1dGrnRW51Nkv8AZsqNCWAGAcdK9f8AB7f2jblwcHHbvXhVhczXs89szMk8QJaKUbJBj2r2f4YSPHp+5+SPWsKiaOqjZ7B4txHC4Y9PUV5jczoHYswUA9MV6r48Vrj7o4bFeV+JNEuI7aOaytHuZT975gAvuR1pw1RNRWZqaXcwSqFi3N67VJx+VabSqhxnk/wtwf1ryjU7LxKhg+xXd2VeM+ZFBiEK/OAD37frT9H0bxqsQeO6uWc7cpdMJI/cc89a29mrXuc3tne3KetW6RzsuAQwPQ9ag+I1kLvwRfYHzIobPpgineFNL1hkVrqGLI5PlMSvvjPSt3XtPe50PULVlJ86BwF98cVEXaQqkW4s5r9jCzL/ABphl+b9zYyk46ZwBzX6R1+XnwV8YH4XeIbbxEd8hlk8hrdf4kzhs1+nGm38Wp2FreQHMNxEsqH2IyK9SjJO6PKq0pQSk9mW6KKK2MQooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACsHxnqcui+E9c1GCMyTWlnNMiZxuYISBW9Va/tFvrK4tnA2TRtGcjIwQR/Wk9hrdXPy78MnzfFlxfGJozqVu5bPeQHLfzrtbjwqmowqZHB9vWo7rw5J4R1eXTL2IC5sLyWNWPUAkgH8sV0WkF5Wya8Wo22fRRppS02Z5pd+DdJsJJSbZ7d3Uq7QP98HsaoWfgzREmD2emS3Fx03Mpr32LQo7lQzIrE9yOlSPpFtaEgAFh7VKqyWlzf6rB9DyiHw/LbK0slvHGZPvOOXb2Lda6/wYzQE2uMFiMEfrVvUEtfMxJIFAP8AEetT6LbRpeIVIbngiolK61NIRUXZE3iuzZzEy5K9GrItdIh1GIx3CbTjaGU4Nd54gsEFkrcBuCc1x8erWtrcos3yqDhj2BpRegTS5tTKk8A3KHfaXx2HtImcCr9l4N1EEme7UqTjhOv6119hfW0wDRyKRxgV0ETxSJnCA9aLsOSJydtp0enW5RPlf+I+tY2oSjcFYZycH6V295BA6llb5zXD63EYnZs8dj61UNzmrpJaHkUugiLw+kjAGW3vNxx2Uvj/AAr9Hvhru/4QLw5uzn7FFnP0r4B0SCRn1G1YFxJPsX6s2RX6LeH7NdP0PTrVV2iG3jTHphRXpYXVtnnZhaMIRRpUUUV2nlhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHyD+1H4Ym0/wAUWmr2qfJqUQ6f89kPI/FcflXD6JMiIm7jdyQeor6s+N+gLrHgia4WASz6bItynGSAOGx+Br47F4sUsp6DccY7V5OKhyz9T3MHV56cb9ND0JNVSNMLgYFch4l8YmzjcRgbj3zWRqGrm3t2laQYC568AVx1qZtevPtEysLbP7sHv71zKN9T0uc3tB/4nlzcy6jPhwRsQnHWuu8PObXUhD5gZVIKnOa8/wBQ0aR4SI2dWU5DqcEVBpurahpU6G4YuUPD9yPem4X2I57M9+8RXxaHajKSoAK153d3dn5V59pdMMDjnnNcpqHi+/vPMiiLZk6k9Kr6Volze3YnmLzODkDoF+lVGFlqROqm9C3FPqGlRJPGZDGeSqnmus0fxibuJQZWz04NEmmSvEFKjaAe1cbq2lPZyNLC2y5ByMdD9aXLcPa2PWrbWRIpYhWOOCPSsXWr0TK/XAU1ynhzWZLtXgmRo5UGGXuK0bmXdG685ApxjZmNaV0dH4D8NwXmu+H4ywQzXSFwP4mLZzX3QBjivkT4FaBceI/FNhdIrtYaZiaSX+HcB8qg/WvrwV6WEjaNzy8dO80l0QUUUV1HCFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAMkiSaNo5FDIwwysMgg9q+Lfjr4Dt/AvitJLBSmm6mpmjTtG4OGUe3Q/jX2rXjH7Snhg6z4GXUoo91xpMwlyBz5bcN+HQ/hXPiafPBnRhqjhNHxf4isp57BBGpMbSorAdxnmqcXii08NRldQiaNlJ2gjAI9Qa7bw49vNK1tcBSj+tM8XeCbLxDZvZXK7Wj+aGVeGU+1eUpK9me3q1dHGwfF7Sbt1igtJH3naCqnn9Ksf8JRod+5SeGWJvTvn0rifDnhKPwdrLy6g00kUMnmK6ckEHIBXuOP1r3bRrnwRqmsz30scClriKZMkBTgDd+HqKuo4xehMZNL3kcDFdaQk+LWK4uZiPlQLzn0rSs/E2pu0NvpuiyGSZ/KRnBwW9K92/t7wdpOuJqtvHYxStaMshAG1fnGDgdyK4LxP8S9NgkSLQrFZZIL37T5gXCFG++FPrgmoVS+iQuZvZHivib4oeJ9E86EwReYrsu05Y8HBx+Vb3g/T9a8T6Uut60PIaQ5t4wCDj+8R71NFp/8Awk2sRSXsaFAxbYi4AG4t+fNeoCGJoolCYjjUAD0q6kkkktxqDveRzUukxWpS5DASkBWx7UWdkdQvrS2B5vJkhBx03MBn9at6m21goGE9M11Hwf0pte+IuixBA0Fq5uZARkAIP8cU6KcmjDEysj6/8O+HrDwzpVvp2n28cMESgYRcbj3J9zWtQKK9hKx4t7hRRRTAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKrahYwanZXFncxiS3uI2jdT0KkYNWaKGB+fPjzwrc/Dvxnd6VMSUhffby44kiPKn8uD9KvQXi6hbIwYl1GK+iP2mfCVtq3gk62I8X+lSKQ6jlo2OGU+3Ofwr5I03UWtW2hsrXjYmlyy0PZwtfnirj/Eum/aWE0a5dPvKe9YmmCx83/SI9kmOvau9msf7TtDND/rFHOO9c42i/amIeMo+fvAVnGWlmejCRbll0+GJCu3pzj09KzQy30uLaERp/eNSw+HZHYqDMR6Ba39K8PPE2BGSw7mrUktinN20RY0Ox+yR7YQGmc/MxFbcswjXaTyo5HvV3TdKFujXEhKlR0rnL66zLIc8E1n8TOacuXVlO/mGGLH8q99/Zb0WP7JretOMzvItsmR91QNx/M1833Mm8eWDjPWvqf8AZfcHwjqkY6pe/wA0FdmFXvnm4ptwue50UUV6R5wUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHnfxynSD4XeIC+MPGqDPqXAFfB0w8tmxgA+tfXf7TfiNYfCsOixsN93OpfHovzY/PFfI90hI684/OvNxU05np4SH7s3PDWvi2OxsBehOa6hbm2mZpCOgzivKZC8Z44FWYNZkjXb5hXvgHFcrinsdtOq46M9cjvbKOM5645+n+NKNVtUbbGQDjP4+9eVDXJCDmVjnsTVZ9akP3WbJPrQoGjrnp+t+JFEHlwnkdcGuLl1Bndm3Z7YrGhvJ5/lL8tyc1egg5GRk+tWkkjlk3N6lpGLsGI+Y9a+iP2Z/E1rZXmraFNJtmnC3UYJ4IHymvn6OLAPat34e302m/FzwtKjkQ3Ec9tKPUEAiroytNMjEQvTsffo6Utc/wCH9SZgbO4Y+an3Ce49K6CvUjK6ueQFFFFUAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRnFABWdrGpLptqX4Mr/Ki+pqDVddjsEKxDzZugHYfWuQluLi/ufNuH3MOnoPpWNSqkrIuMb7ngv7RF0Rc6CsjtveXLH1yrZ/XH5V44YvMyMfmK9e/ajsZ4dN8O6pEuYILlY52/uqwIB+m7A/GvKLAiaJWPJrzKqd7nr4ZpwMqe1PPFZs9iJMnuK6ua1J5BFZc0G1uetZpmzRz4tAp+bNWYrRRjjJ9q1YLZJiwOMjtU1tbomdw6cCncVkQWVsQAxXBPatWCA56U1EBA28KKv28e4YA5qmxKIeRleKm8Mxk/ETwsoB5ncHHYFDTzGYxknI6mtD4ZWb6r8TbSVVV4tPt5JnJ6ITgD8aIP3hVPhdz67dW2RzISsmAwI7Gum0vV0uwIpSEuAOn976VhIAYE9MVG9uGK4OMdD3FehCXKeK1c7XNFcxaaldQAKz7wvBDc5/Gtm31KGb5SdjHsa3jUTJsXqKAc0VYgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoqC4u4rZcyOB7d6onUJbj/VIUT+83U1EpqO40my9c3cdshZz07VjS3txeNtUFVPQdKW9jPlqWORuG4n0qrdavFH/AKldxX+I8CuadRy0NFFIpXdr5U/ltyAu/PqapQpmQ+vpV9ZHuYPOl5dumOy1BBHumGOtYlnK/EzwxH4l8HXdhIgZJY2QjHr0x6EHB/CvjbSDcWF1Ppt1lbmzkMUgPXI7/iOa/QeS0Wa0cEA4wcYr5B+N3hD+w/EEWuQLtV5fst0VHBB5ic/qv5VNSN0dWGqWdjnY4964PIqrc2G7BUbuKs6fKJUUEfN/OrksRUZA4rkZ6Jy8ts8Dh0GG7g1MhaVQCu3J575rWmcbdrru/CkSReiKoHqBVJisQw2rMgGCBWjFCIgOcY7VGsgC+ppGl560m7iEv5dsLsODjFdj8CdKuBNq+qsCkc06QLIRwVQEnHry2PwrzvVJykbuTkAcD3r6i+Hvhs6f4N0C02MHSJXkPT5j8x/U1pSRz15WVj0OEYtYD1yverCpuK4HsajEZSOEZydoq2qBMAnB967Y7HlvciliIdcbRkYPue1MEWcjJB96uSISuByOxFRxzRXqhVOJckEHhhTsBJDfzWoCkhlHY1owapDLgN8jH1rMNntZQhLNjODSeUG4bgiqU3ETSOgDBuQcinVzi3UtvJ8kh44weladrqaykLL8j+vY1rCqnoyGrGhRSA5pa1EFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUVWubyO34Jy56KOtJtLcCwWCgknAFUJL9psrbjI/56Hp+HrVV/Mun3XDYjHOwHgfX1qtPqKqdsCZI79q551uiNIw7ixoqzzSTPlVIG5z1NE2pIi4jTcc5yTiqDM0jFnOTnPWhVDA+tc7kzRIbeXE1wB5jcN/COgqhcKWAVf4jgVcKZlyScCo1G+7jY/dBzj6UrjLxQRwsoHCjApunw5PmflT2G6LA6mi61Kx0SzM9/dRW8Kc7pDjP09aZJponyOO2K8x+Knhq31S2ljnjLWl7F5U2e391h6EHBrP8Q/HKKISQaBZ+e/T7RcZCfgvU12thqVp408LWdzIAjTRjcVONrjhh7YNVYuN4tM+R28Oaj4cmSzv4fm/5ZyjlJQO4P9K0Fs2ki5U/0r6A17wrFLusLlFubWT7jr8rL7j0I9a8o1TSp/D2oyWF3y6cpIRgSJ2P19a46sHHVHqUKymrdTj5NGZgGKjkcVl3Nk8DgMCAfau/8tWBGQOOtZl/ZRSBdynPeskzq5TmobMnoC2RkZpjWbMeV4H5Gui+xop2ggCrFvol1qV1b2VlGZbmZgqIP5k9gKEyGktTmdD0Zta8TaZp5RWVpw7KOdyLya+xtMs/KsEi5aZBkgdBxXBeDfAdj4YukWPbNfRrme6Yclj1VfQCvT9LiC7gD/wJv4s12U42PKxNRSegskeJUx02irTxCWMeorif+FseEpb+exlv2tbm2laFjPGVXcpwcN9a66w1Sy1GMNaXlvOrDIMUgb+VdByWHKjJlc8GsnUbfZeeb/BINwx2Yda3c8c1S1BQYM4+ZDn8OlDAqwahPB3Eif7XUfjVv7dbzFQ+5PUnn9azOFFNYZGV/Ks7jsazQRTZaJtyj0PWpHtHUdT0z0rCYsUyoAbsaltNTngfbI25D0DHj/61NMLG1b3stuxVvmX0NatveR3HCnDDqDWTBNBdKRna/oetRTW8iE7CQy8qy1rCbRLidHRWPZ6uSqrOuD/fFayOsihlIKnoRXRGSZnYdRRRVAFFFFABRRRQAUUUUAFFFFABRRRQAUUVn6xqA02yeUYMh+VB70m7K4JXC9u3BEcJ55DN6VmGeKHC/wCsnblmPrUWmFrmx3O53PlsehqCJcM3TI4rinNtmyjYnmkkmBy3bp2qAwkoMDHXvVlgcdaVEz1OBUFIqQndwcZqVEwG9KaB5d1gc1OBjrQhlB+HIpqsFYnvg4qWf75zxVS+tJ57JxbyCOU8BsZqRnO+J/H0Okb7WxQXN8OG/up9a8yv9N1PxJdG71GeWWRugY8KPYdq9DtvBcNqHZ/3krHJduSxrYg0eNVUYAwOgFXcpWR5Sng4RRkkfmK6Dwrqz+D7gwzI0mmTkGROuw/3h/WuyuNOCqwA4PasS80sMpBXjvSuNu52jT2mo232m0lSeEDIZD8yH0I9KzviL8PU8V6UDbOsOoxDfDIem7HQ+x6V569rdaRcCa2d0Oc8Hg+xHcV3Nt8U0WFFvNMk4ABaFwf0NDs1ZkpSg1KJ4dYPPbXU1lfW5hu7diksbjkN/hVq7hjdNxCkA9D617L4g8IaZ4/sY7+zmWLUGQ+VdIME/wCy47j2rxqe2urG+n0vU4WgvbVvnQjhx2YHuD61x1Kbh6Hr4fEKordTLuoxGFJ5bsBXtfw18FyaXps+qXkbR31zHwrfejTsPYnqa5z4deEF1zUhqVxHusrVsRg/8tJP8B/OvcnjEcBT1GDWlCn9pnLjK+vs4nNaIgmk88qCCSv0Arcnu4dGsbi7lO2GNcgdz6AVykviWz8OQi3ljeS6DPiJe/PDH2wRXOXWr6h4juVNy2yBTlIV+6P8TXUee1dnHw+B49QkmuJlzLO7SuT6sST/ADqwnw0SIiS3klgkHRo2Kn9K9HsLPZEOOorRiiGAMUcxVzz+z03xhpXFlrsroP4JwHH6102i694huJmstZ0+EkjCXVsflPPQqeldGkaqQNoqRFVZA2MGi5DIjEACWzwelICoPWp5Rwc96rOB1A4pAPXEjbR6VDLGA2084qxbD5mNV7vhwwHB60DiTpGQAc8Yq/aal5TBZssCMbu9U4iHgBB5xiq80qx7N55Y4UetNMTNsoirNMNpibpjtUnh66HlyWrEb4jkD/ZP/wBeqE0gg0/BwGPPXrWTBff2dq8MpPyugDfnW0HZkNHoFFIjBlVgcgjINLXSZhRRRQAUUUUAFFFFABRRRQAUUUUAFcR4kvvtmofZ0OUg+X/gXeut1K7WwsLi5Y8RIW/HtXmGn3JeXfI2ZJCSfcnmsK8rKxrSV3c6y1lWCIOxCiMAHjtTsq0k4U7sHII9DTBH/oZz6c571Vtrkm7g3uPmBiIzz6jiuU1aNZcNGpxSnGMnimwLmEjoVNSbRnFMSK0i/wCkLxzVjGFI7gdagcf6SPpVoj5D60kDMub5m96mCYUcZxTHH7wDGMc1ZxkUIaKskY2nA5FQQrvfnIFXDwKiVRuzihgQzw7uOMVQazDEjrmtuSPdjoOM5qtsCvzjjmkNM56bTFf5WAIPrWRd+GzESVGUPau3uYBs3Ace1R26iWM9yKB3OQ8PTXPh/URtVntJPmePtkdx71o/EfwiPGdrpN9pTRrqUUqoJD3hY/OD9OuPaujtLOJruM7ARnBGKp6jq0OgXUi28e+Z+UiLYXOOSfT096ejVmJSalzR3N3RdHttB0+CzgASKFMD39Sfc1ha746sLBnt7b/TLk8bIjlV9i1ZN5b6t4gsmku5mSJhuEScCqun+HIbZQ20bqpWI3d2ZIhutbvnvL0AyOAAAMBV7AV0VhpiRFSBWjaWSpnIH5VcjgEbdBgUNlEaRYUVMkYHvUuwcelAXA6cZpEtjduT2FLjmnelITg5oEMlJ4GetMdPlzU0gyF9qFGRyOKqw7DbdNqnJPNQ3SDB7iro6DA6VVlJORjFSxoitG/d7OnNQIputQkfGYbYbc4zj1OKsxfJknoOeKrQSNFbADYxkJfIOGQ+h9qcRMju7yW+u4oMIVB5ZBjcO1VdYCrdx4HSPj86t2cY89pMc+tU9S/ealGnfZ/WrT1JZ2Xha+N5piqx+eE7D9O1blcR4VvPs2rT2jcLMMj/AHhXb11Qd0ZPcKKKKoQUUUUAFFFFAFSzYx7rWRy0kQGGP8Snof6fh71bqvdRM2yWP/XRZK/7Q7r+OKlhlSeNZEOVNAD6KKKAOO8f3xisILRes75b/dFcMZDb/Z36KXArd8bXBudfEIPEEYH4nk1i3UPn6fNEB+8Ub0PuK4asryZ001od6G/0VeAQVz1rDmYxSLKiJuzncx+7jmr2kXYvdIspwfvJg/Wql4Au7KqVBzzyKgs6SM53FR8rgMKQNukAHaodMkEmnwODnC7ePanw5LsxpkLcY2Ptg+lWXGQaqrhrsn0q05GDQtgZQCb5SRVkrgGmxrhs+tStwfWkMrkcnB4qLGCasEYOajOA3NAD2+6PYdarOMPnHFWTyBiopRuUeo5oGTbN0I4Bz1rLi/0XUGhbO1+VrWtyDH15rN1mMrsnX7yGhkp62Llu4jvCAcEZPPfioYdHhu7jz7pA8pO/J7DPAqMZnlR1PVa2dPiKRFmOS38u1OIpDLqEeRIqgBdvGKxQir0A46V0lwB5L/SucXknngU2JEkS881Psyc1FFhmHerGMZpIGNxyaQjk1IBkE0bf0oEMA5ph6E81KQQBTcfhQMjIG0GhT2qT7wFRgYIOOapDRMAMdqgkjwfrU4Oe2e1EqZxnrSYXKUgCwSsTgBTzVC6ud54kEioAoYDG6tC/fyLKZwASBxmsKH96VjbjHf1prYEatiCse85BPaqaJ9o1mdj92NVArQjARQOwrP01wi310xAUueT7UREyvLcGw1aC4HVZAT9O9enRuJEDryGGQR3rxmW6lvj5zf6p5MJ9K9T8OTNPolkzMGcRhSR7cV0030MpGrRRRWpIUUUUAFFVb25MIjjjBaeVtqAdvVj7D/D1ooAtVRkY2NwZGYC2mIDZz8jngH2B7+/Pc1epGUMpUgEHgg96AFoqnbu1vL9mk3FcZjkbHzf7PHcfqPoatOcKT6ChgeR6jOb3xRdk8bpmQfhx/SnEbJXQjlTWPFPi/juSckXPzH1BJFbetI8N85QZDAEflXnN3dzsS0LPhO5CQXVi3DWsu9R/sN/9er2ohElljY4XGQT2rn7O6jgvbLU14gkzb3C+me/4Gtu/ZfMKSEboztbPcdjSHbU0PDVwstlLEBjY/ArbQbQ1cn4cnWPUZ4gQQyA8dua612EcZPTNPoRJWZnxNm5kyTxU8jZBz0qpEMzud3XvTnDMepoQEqTBs4qYDIz+lU1GGyavKeKYWIx1+lMYZYdMU7OCwpnRl7ikBJ/D+FIQXiZe9KPSkX0oAbaHO5e4pL2MTQyKfTioifs9wpzwasO2489DTXYT0Zk2jMHtlA6vtPNdTACsYyea5mGPbewrkkeaDx+NdPGPkHykD3oiKYyX5kbntXPxrya6F+vNYCAhmHoTQxEsS7WzU1RLwT3qVaAH4x+NNI9akADDmmP04plJCEc/SmkgDNP681Gy8EdM0ibCH+dIRg+lIj7uD94UuOh700NDwM4we9WHUOvJ5xVdGxjjOannX5A4p2AxfEbmHS5mHUY/nWPp2Z5VJ7c/Sr/iWT/iVyAn75UD86zo7+30SyLyZZupA6sfSgpGxdymC1ck87cCuemlFxbQ6bG3zSnfIfQf/XqbVNct73TIrmIMof8A5ZsMMDWfp862iNLKd1xJyB6CqiSy7ehRdWdpEBhAWIrsfA92JdMaHIzG2QMdj/8AqriLAs8lxeS/ewefStzwBcBbhFaTHnROFT+8Q2f5ZrSD1M5LQ9FoooroMwpk0qQRtI7BVUZJNPJxWcijU5RI3lvZIcxjrvYH73pgdvfn0oAdYwySSPeXCFJnG1EbBMaZ6fU9T+HpRV+igAooooAiuIFuYWjZmXPRkOCp7EGoGeTyJIZSDOEbBXjePUD8R9M1crlviFqcmg+FNQ1i2jie9sUDwNIDhWJC54I7Hp0Pek9gR5bGhdJY+jneVz/eBzXXam63WlWd7H95kBbH0rndJ1rT/iFpU+qaQgh1W0fdfafn5kbu6+qmt7ww39o6Rc2DH95AxAH+yeR/WuCUWmdiaZzwure2luoLrP2af5sj+HI5NXproz6Wl2ZPMa1/czspzvi/hf8ADj8zVC/iW2u0EyDbkxsP61nLLL4XvdwBl02b5XU8hQex9qko6TwtOX1027lVfy2CnPXof5V3N5KqgRBskdTXg+uazJ4c1O08uVkjc77K7zwR/wA82PqOnuMU8/EvU/M3uqs55IHQ0EtXdz22Lrk9KmWIHlj07VzvhXxLB4i00TKpSdOJIyeh9a3C/Gc0yRJJSrYCnFWIpi3rVb7wzToJNr89O9FxlkfeNIRzTcjJpQffimIeMA8nmhTyDTc/N9KXI4oGR3aiRARwRSqxeNSTzSyYKH8xVeGTGUz7ihCY1Y8albnPVgcfga6QKQnNc9sxfWjjd9/Bx9DW60oOFAIx600RLWwhYE1g/dlcZ6Mf51rsxL4zWTNgTyAdNxpMaQ9DyeeDUo6YB4qFG71PFznPFMFoSqMimsTyCelOzge1NYc5z+FAxO3Wmk+/1p38JIqNm/I0iWMAG/FJPOkKAmkkYAkgkcelc1rlzcuR5JPyDOexplJHRQ30byBQRWlbyKwK5BFeWxXbhi7MRJ7Vs2viB7dRvOSOlUwcTT8YgW9rEufvSjFcRGf7WvhEGzHD1HvSeN/Ed/fiyjhjzLLJ5aKvbjrToU/sHSxBEd9/P95h2pIaFvXW4u1hiYCCA4/3jVhiiqFCkt0B71RtYBbJmWQbz/COa3NIsXuZlcqAo5wapA0T3aNY6OxYDzJQFA781a8LB4J9NkSMNsuNhPorAqT+oqhr90HvIrZBkRAsR71p2f8AomiRz7im11ct6AMDVR01Mmj0+ikBBAI6GqbztdTtbxeYqKMySgYHXG0H19cdPrXUZEMssmoXHkQEC1jbE0v971Rf6nt069NJVCKFUAKBgAdqSONIUVI1CoowAOgp1ABRRRQAUUUUAFcR8Xzj4ca+f+mS/wDoxa7evNfjrPLD8PbtY3KiWeGN8fxKXGR+lJ7DW58p+HNbv/DfiOS9064aC7TDqw6EdwR3B9K+j/AvizT/ABldG+sAlpraJtvtOzgSj/npH6/SvmC6Jh1SFx/H8pqzLc3mlXcOo6fcSWt9btvjljOCpFcu+jNz6w8UaUl/C00QxJ/EK48K97afZpo8upwfTFWfhn8W9P8AiBbR2GseVY+IANm4cRXR9vRvb8qsa/YXWh6kGKnawJIxWcoWNIyvocXfWkJt5dH1NfNsZT+7fujdiD2IrlBp8+lD7PcsLhEOIphwWXtn3FenXqRalanIXB/SuC12xuPsU1ushRyMxyD+Fh0qS9jqvAF/9mdtpI3dRXqkN0JFAPXHXFfOvgDxBPP9oWeExX1nIFmT+FsjqPY4r33RryC/tVeEFZAPmU02iJI0FmwQdxPP6VIhBfPY1UkJRicZpYpyH6UrCNENz0pyNzzVZZskn25p+8ZHSi4Ewf5qC2OpqDzMN2zQsnPJoAsNIAuO9UXfbJ9KmMnXiqk38Lc8UCNFMPLbt3WRT+dbxUFMnr71y8DuskRKkqXX+da8988AkRI28wZ2gjr7027K5DRI8ieYoyAT3rIuWIuZB2DZrTSHbbh2GHY7iOuKxruQfaZTzjNCd1cpEyyZ4IxVqNgBz3FZaS7uh5q3HNwM0kOxb3npgYNI8nJwKgMgx3pPMyM5xTES7jjpTcj0NRFgO4zS5zzmmFgmI8vGK56+mO7HAPqO1bdwcKTzyK5XUXJkwWzuOKcQM26iJJlUAA9OKoNIwb1IrdniBjyyEk9B7VSe2YAEosMQ7nqaZRmNdgTRyNw0WSMc5NLFby3ErSzk+a/Ix2FVk2ve9MorZ5713umT2csa/uk8z0xQBladob3DhijBOuSK6K7Nvo1gZGYAgfrVl72OJDgAYFcdqFzJrF8sXLQpyRQtRMit0kn8y5k+/OeAewrrbzT5JdDNpFGzSSoECgdSaz9J05724UBQlvDy8jcKorjfin8YxpVrLo3hsOLqbMf9ojgLj72z1I4X2JOelaKN9TJs9wjmlvGFtBuSCIBZZxxk4+6h/m3btz00441iRURQqqMADtVHQ7tL7RtPuo5Vljnt45FkXowKg5FaFdJkFFFFABRRRQAUUUUAFeZfHjH/AAgE2RkfaoP/AEOiilLZjW58kawgZA6g7kIYVeBW8tVbghh1oormNjnQ76TqG7JWNz19D61734N+LaT2UeleKle6scbYr5OZYfr/AHh+tFFMbR1t7oj2tuuoafPHf6TLylzAcjB9R2rmNRjWXjGRiiisqkVF6GkJNrU5iC1S0uZpYhhpSM49q9C8Kaq4+QZWZBgoeMiiipGzs4ryK6RuSjjqpp0boCMMCe9FFOwDxcbTyad9oAIycn2oopCsHnEng/nQs53AE5NFFG4FlicZxVaZ28skdRRRQIntZg0Q3DJBB/GumEQYl2PTpzRRTWpEiKaTj1ArmtQfN04XgEZxRRQ0OO5Xt3zjPHOKto2GHvRRSLB5QOCecUwzYU0UU7AQm7G7rT4tQQMVz1HeiigB1xOGhLA9BmuZf/SNQijAwBk/SiitFsZvcvTzRQkDJOznjqawtSuLi5LSECNMdO+KKKGUZem2xnmdmBIY9RXVWNiLZhIzHHvRRUFC6jfh18uPliccVKsFh4b07+0NcuhZQOflQ8yy+wXrRRWtNJmc3Y4jxH4yvfGNvdWGiRGy0GzhMt1LI21dozkuT2PGM8kjtzXgdxcNqOoeaCxgDFYywxkZ647ZoorQyPt34W30Wo/Dzw3NCGCLZpDhhg5T5D+GVNdfRRWiICiiimAUUUUAf//Z") center / cover no-repeat; }
+  .presento { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.2rem; }
+  .presento .avatar { width: 3.6rem; height: 3.6rem; border-radius: 50%; flex: none; border: 3px solid #fff;
+                      box-shadow: 0 8px 18px -10px rgba(18,59,115,.6); }
+  .presento b { display: block; line-height: 1.2; }
+  .presento span { display: block; color: var(--suave); font-size: .92rem; line-height: 1.35; }
+  .presento { flex-wrap: wrap; }
+  .conoceme { margin-left: .6rem; font-size: .88rem; font-weight: 700; text-decoration: none; color: var(--pri);
+              border: 1.5px solid var(--pri); border-radius: 999px; padding: .3rem .85rem; white-space: nowrap; }
+  .conoceme:hover { background: var(--pri-f); }
+  .volver { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: 1.1rem; }
+  .volver a:not(.boton) { font-weight: 700; text-decoration: none; }
+  #sobre-mi, #contacto, #piloto { scroll-margin-top: 1rem; }
+  .yo h2 { margin-bottom: .2rem; }
+  .yo .rol { color: var(--pri); font-weight: 700; margin-bottom: .8rem; }
+  .yo p { margin: 0 0 .7rem; color: var(--suave); }
+
+  /* cierre */
+  .cierre { background: var(--pri); color: #fff; border-radius: 26px; padding: 2.8rem; text-align: center; }
+  .cierre h2 { color: #fff; }
+  .cierre p { opacity: .92; max-width: 36rem; margin: .4rem auto 1.7rem; font-size: 1.08rem; }
+  .cierre .datos { margin-top: 1.4rem; font-size: .95rem; opacity: .9; }
+  .cierre .datos a { color: #fff; }
+  footer { color: var(--suave); font-size: .85rem; padding: 2rem 0 3rem; text-align: center; }
+
+  @media (max-width: 880px) {
+    .portada h1 { font-size: 2.1rem; }
+    .tres, .bloques, .dos, .piloto { grid-template-columns: 1fr; }
+    .pasos { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+  }
+  @media (max-width: 560px) {
+    .conoceme { margin-left: 0; }
+    .sello { width: 100%; }
+    .pasos, .yo { grid-template-columns: 1fr; }
+    .cierre { padding: 2rem 1.4rem; }
+    header .contacto { display: none; }
+  }
+  @media print {
+    body { background: #fff; }
+    header .contacto, .acciones, .cierre .boton { display: none; }
+    section { padding: 1.6rem 0; break-inside: avoid; }
+    .faq details { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="envoltorio">
+    <a class="marca" href="#">fisio<span>insight</span></a>
+    <a class="contacto" href="#contacto">Agendar una reunión →</a>
+  </div>
+</header>
+
+<main>
+
+<!-- PORTADA -->
+<section class="portada" id="inicio">
+  <div class="envoltorio">
+    <span class="etiqueta">Programa piloto · plazas limitadas</span>
+    <h1>Conoce <em>lo que de verdad sucede en tu clínica</em>, y dónde está tu margen de mejora</h1>
+    <div class="presento">
+      <div class="avatar" role="img" aria-label="Foto de Jesús González Domingo"></div>
+      <div><b>Jesús González Domingo</b><span>Científico de datos · Madrid</span></div>
+      <a class="conoceme" href="#sobre-mi">Conóceme →</a>
+    </div>
+    <p>Soy Jesús, y tú conoces tu clínica mejor que nadie. Lo que te propongo es acompañar esa experiencia con datos: analizar tu
+      agenda, tus pacientes y tus ingresos para que veas qué funciona, qué se te escapa y qué cambio te aportaría más.</p>
+    <div class="acciones">
+      <a class="boton" href="#contacto">Agendar una reunión</a>
+      <a class="secundario" href="#piloto">Ver qué incluye ↓</a>
+    </div>
+    <div class="sellos">
+      <div class="sello"><span class="icono" aria-hidden="true">€</span><div><b>Sin coste añadido</b><span>para las clínicas del piloto</span></div></div>
+      <div class="sello"><span class="icono" aria-hidden="true">✓</span><div><b>Sin datos personales</b><span>de tus pacientes: cada uno es solo un código</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- REFLEXIÓN -->
+<section>
+  <div class="envoltorio">
+    <div class="k">El punto de partida</div>
+    <h2>Tus datos ya están ahí. Solo falta sacarles partido</h2>
+    <p class="intro">Cada cita, cada cancelación y cada cobro quedan registrados en tu programa de gestión. Con el día a
+      día de una clínica, rara vez hay tiempo para pararse a mirarlos con calma.</p>
+    <div class="rejilla tres">
+      <div class="tarjeta reflexion"><span class="num">1</span><h3>Más allá de la facturación</h3>
+        <p>Cómo se llena la agenda, quién viene, quién deja de venir y en qué franjas se pierden horas.</p></div>
+      <div class="tarjeta reflexion"><span class="num">2</span><h3>Tendencias, no impresiones</h3>
+        <p>Comparar cada periodo con el anterior y con el mismo del año pasado, para distinguir lo puntual de lo que de verdad está cambiando.</p></div>
+      <div class="tarjeta reflexion"><span class="num">3</span><h3>El porqué de cada cifra</h3>
+        <p>Si algo sube o baja, entender por qué: en qué días, en qué servicios, con qué profesionales o pagadores.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUÉ INCLUYE EL PILOTO -->
+<section id="piloto">
+  <div class="envoltorio">
+    <div class="k">Qué incluye el piloto</div>
+    <h2>Una herramienta para explorar tu clínica, no solo un informe</h2>
+    <p class="intro">Tendrás un panel con la actividad de tu clínica que podrás consultar cuando quieras y acotar al
+      periodo que te interese: el último mes, el último trimestre o todo el año, comparado con el anterior.</p>
+    <div class="piloto">
+      <div class="tarjeta">
+        <h3>Lo que podrás ver en la herramienta</h3>
+        <ul class="ve">
+          <li><b>Tu agenda:</b> qué días y franjas se quedan sin ocupar, y cuánto supone en euros.</li>
+          <li><b>Las citas perdidas:</b> pacientes que no vienen o avisan tarde, y cuándo ocurre más.</li>
+          <li><b>Tus pacientes:</b> cuántos llegan, cuántos terminan el tratamiento y cuántos llevan meses sin volver.</li>
+          <li><b>Tus ingresos:</b> lo que te genera cada servicio y cada profesional, por cada hora de agenda.</li>
+        </ul>
+        <div class="k" style="margin-top:1.4rem">Algunos indicadores</div>
+        <div class="chips">
+          <span>Ocupación de la agenda</span><span>Horas sin ocupar</span><span>Tasa de no presentados</span>
+          <span>Cancelaciones de última hora</span><span>Pacientes nuevos</span><span>Abandono del tratamiento</span>
+          <span>Pacientes que vuelven</span><span>Ingreso por hora</span><span>Ticket medio</span><span>Uso de bonos</span>
+        </div>
+      </div>
+      <div class="lista-servicio">
+        <div class="tarjeta item"><span class="num">1</span><div><h3>Tu panel de análisis</h3>
+          <p>La herramienta con los datos de tu clínica, para mirar cada cifra en el tiempo y entrar en el detalle.</p></div></div>
+        <div class="tarjeta item"><span class="num">2</span><div><h3>Un informe con lo más importante</h3>
+          <p>Qué va bien, qué se te escapa y cuánto vale en euros, sin tecnicismos.</p></div></div>
+        <div class="tarjeta item"><span class="num">3</span><div><h3>Propuestas de mejora</h3>
+          <p>Las palancas que más te aportarían, ordenadas por lo que suman y lo que cuestan, y cómo medir si funcionan.</p></div></div>
+        <div class="tarjeta item"><span class="num">4</span><div><h3>Una reunión para comentarlo</h3>
+          <p>Te presento los resultados, recorremos juntos la herramienta y me cuentas qué te ha sido útil.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAS PREGUNTAS -->
+<section>
+  <div class="envoltorio">
+    <div class="k">Las preguntas que respondemos con tus datos</div>
+    <h2>Las que ya te haces, ahora con respuesta</h2>
+    <p class="intro">Muchas ya las tendrás en mente. El análisis te ayuda a responderlas con datos y a ver cómo evolucionan.</p>
+    <div class="rejilla bloques">
+      <div class="tarjeta bloque">
+        <h3>Tu agenda</h3>
+        <ul>
+          <li>¿Qué días y horas se quedan vacíos?</li>
+          <li>¿Estoy abriendo horas cuando más las piden mis pacientes?</li>
+          <li>¿Cuántos pacientes nuevos llegan cada mes, y cómo evoluciona?</li>
+        </ul>
+      </div>
+      <div class="tarjeta bloque">
+        <h3>Tus pacientes</h3>
+        <ul>
+          <li>¿Cuántas citas se pierden porque el paciente no viene o avisa tarde?</li>
+          <li>¿Cuántos dejan el tratamiento antes de terminarlo?</li>
+          <li>¿Cuántos que ya me conocen llevan meses sin volver?</li>
+        </ul>
+      </div>
+      <div class="tarjeta bloque">
+        <h3>Tus servicios y pagadores</h3>
+        <ul>
+          <li>¿Qué servicios me aportan más por cada hora de trabajo?</li>
+          <li>¿Cuánto me compensa cada aseguradora o mutua con la que trabajo?</li>
+          <li>¿Están bien planteados mis bonos?</li>
+        </ul>
+      </div>
+      <div class="tarjeta bloque">
+        <h3>Tus resultados y tus decisiones</h3>
+        <ul>
+          <li>¿Qué cambio me aportaría más con menos esfuerzo?</li>
+          <li>¿Lo que cambié hace unos meses está dando resultado?</li>
+          <li>¿Cuánto me queda después de pagar los costes? <small>(si quieres compartirlos)</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓMO TRABAJAMOS -->
+<section>
+  <div class="envoltorio">
+    <div class="k">Cómo trabajamos</div>
+    <h2>Un proceso sencillo, que no cambia tu forma de trabajar</h2>
+    <p class="intro">No tienes que instalar nada ni cambiar de programa. La mayor parte del trabajo es mía.</p>
+    <div class="rejilla pasos">
+      <div class="tarjeta"><h3>Reunión inicial</h3><p>Conozco tu clínica, cómo trabajas y qué te gustaría saber.</p><span class="tiempo">30 min</span></div>
+      <div class="tarjeta"><h3>Tus datos</h3><p>Una exportación de tu programa de gestión, sin nombres de pacientes. Te guío paso a paso.</p><span class="tiempo">15-30 min</span></div>
+      <div class="tarjeta"><h3>Análisis e informe</h3><p>Analizo tus datos y preparo tu panel y el informe de tu clínica.</p><span class="tiempo">Lo hago yo · 1-2 semanas</span></div>
+      <div class="tarjeta"><h3>Presentación y opinión</h3><p>Te presento los resultados y me cuentas qué te ha sido útil y qué echas en falta.</p><span class="tiempo">45 min</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIANZA -->
+<section>
+  <div class="envoltorio rejilla dos">
+    <div class="tarjeta">
+      <div class="k">Tus datos, protegidos</div>
+      <ul class="lista">
+        <li>Sin nombres ni datos de contacto de tus pacientes: cada uno es solo un código.</li>
+        <li>Nunca la historia clínica: solo la actividad de la agenda y la facturación.</li>
+        <li>Contrato de encargado del tratamiento (art. 28 del RGPD) firmado antes de recibir ningún dato.</li>
+        <li>Tus datos se usan solo para tu análisis y se eliminan cuando tú lo pidas.</li>
+      </ul>
+    </div>
+    <div class="tarjeta">
+      <div class="k">Por qué un programa piloto</div>
+      <p class="texto">Estoy construyendo esta herramienta y quiero que responda a lo que de verdad necesita una clínica.
+        Eso solo se consigue trabajando con clínicas reales, por eso busco clínicas con ganas de crecer y de sacar el máximo partido a su agenda.</p>
+      <p class="texto">Para las clínicas participantes no tiene coste añadido. A cambio, te pido tu opinión sincera: qué
+        te resulta útil, qué echas en falta y qué cambiarías.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PREGUNTAS FRECUENTES -->
+<section>
+  <div class="envoltorio">
+    <div class="k">Preguntas frecuentes</div>
+    <h2>Lo que suele preguntarse antes de empezar</h2>
+    <div class="faq" style="margin-top:1.4rem">
+      <details><summary>¿Funciona con mi programa de gestión?</summary>
+        <p>Sí, con cualquier programa que permita exportar a Excel o CSV las citas y la facturación, que es lo habitual.
+          En la reunión inicial vemos juntos cómo hacerlo con el tuyo.</p></details>
+      <details><summary>¿Qué datos necesitas exactamente?</summary>
+        <p>Las citas (fecha, hora, profesional, servicio, estado y precio), quién las paga y las facturas. Si además
+          registras bonos u horarios, el análisis será más completo, pero no es imprescindible.</p></details>
+      <details><summary>Mi programa ya tiene informes. ¿Qué aporta esto?</summary>
+        <p>Los informes del programa cuentan qué ha pasado. Esta herramienta cruza esos datos para explicar por qué, los
+          compara en el tiempo y traduce cada hallazgo a euros y a una propuesta concreta.</p></details>
+      <details><summary>¿Me compromete a algo?</summary>
+        <p>No. El piloto termina con la presentación de resultados. Si te resulta útil, hablamos de cómo seguir; si no,
+          tus datos se eliminan y ya está.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE MÍ -->
+<section id="sobre-mi">
+  <div class="envoltorio">
+    <div class="tarjeta yo">
+      <div class="foto avatar" role="img" aria-label="Foto de Jesús González Domingo"></div>
+      <div>
+        <div class="k">Sobre mí</div>
+        <h2>Jesús González Domingo</h2>
+        <div class="rol">Científico de datos</div>
+        <p>Soy graduado en Estadística Aplicada por la Universidad Complutense de Madrid y máster en Inteligencia
+          Artificial y Data Science. He trabajado en banca y en consultoría de datos, donde mi trabajo ha sido
+          convertir grandes volúmenes de datos en indicadores, informes y paneles que ayudan a decidir.</p>
+        <p>Ahora quiero llevar esa forma de trabajar a las clínicas de fisioterapia: que cada decisión sobre la agenda,
+          los pacientes o los precios pueda apoyarse en tus propios datos, explicados de forma clara.</p>
+        <div class="volver"><a class="boton" href="#contacto">Agendar una reunión</a><a href="#inicio">Volver arriba ↑</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="contacto">
+  <div class="envoltorio">
+    <div class="cierre">
+      <h2>¿Hablamos 30 minutos?</h2>
+      <p>Te explico cómo funciona, conozco tu clínica y valoramos juntos si el piloto encaja con lo que necesitas.</p>
+      <a class="boton claro" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2FZuovA40lnjglCjV1JpJbGaJKnlpa68EzCrEY-9AnaG-Est7a73u3z0plRadOMpzwuCkAzXm9" target="_blank" rel="noopener">Agendar una reunión</a>
+      <div class="datos">Jesús González Domingo · <a href="mailto:jesusgonzalezdomingo@gmail.com">jesusgonzalezdomingo@gmail.com</a> · <a href="tel:+34722354128">722 35 41 28</a> · <a href="https://www.linkedin.com/in/jesusgonzalezdomingo" target="_blank" rel="noopener">LinkedIn</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="envoltorio">Jesús González Domingo · Análisis de datos para clínicas de fisioterapia</div>
+</footer>
+
+</body>
+</html>
